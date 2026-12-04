@@ -118,3 +118,17 @@ def tag_language(source_lang: str | None, target_lang: str | None = None) -> Non
         if value:
             span.set_attribute(f"chat.{name}", value)
             span.set_attribute(f"langfuse.trace.metadata.{name}", value)
+
+
+def flush() -> None:
+    """Send what is still queued. Call from the app's shutdown (lifespan)."""
+    if not otel_enabled():
+        return
+
+    from opentelemetry import trace
+    from opentelemetry._logs import get_logger_provider
+
+    for provider in (trace.get_tracer_provider(), get_logger_provider()):
+        force_flush = getattr(provider, "force_flush", None)
+        if force_flush:
+            force_flush(5000)

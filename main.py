@@ -19,7 +19,7 @@ logging.basicConfig(level=_log_level, format=settings.log_format, force=True)
 logger = logging.getLogger(__name__)
 
 # OpenTelemetry must set the global TracerProvider before Langfuse is imported by the routers.
-from helpers.otel_setup import init_tracer_provider, instrument_app
+from helpers.otel_setup import flush as otel_flush, init_tracer_provider, instrument_app
 init_tracer_provider()
 
 # Import all routers
@@ -71,6 +71,7 @@ async def lifespan(app: FastAPI):
         await asyncio.to_thread(warm_scheme_search)
     yield
     # Shutdown
+    otel_flush()  # send spans still queued (no-op unless OTEL_ENABLED=true)
     print(f"🛑 {settings.app_name} shutting down...")
 
 # Create FastAPI app with settings
