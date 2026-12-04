@@ -34,6 +34,10 @@ openpyxl
 ### Pydantic AI (Updated to resolve conflicts)
 pydantic-ai==1.2.1
 opentelemetry-api>=1.28.0,<1.44
+opentelemetry-sdk>=1.28.0,<1.44
+opentelemetry-exporter-otlp-proto-grpc>=1.28.0,<1.44
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-httpx
 asgiref
 
 # Web Server

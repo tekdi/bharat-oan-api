@@ -18,6 +18,10 @@ logging.basicConfig(level=_log_level, format=settings.log_format, force=True)
 
 logger = logging.getLogger(__name__)
 
+# OpenTelemetry must set the global TracerProvider before Langfuse is imported by the routers.
+from helpers.otel_setup import init_tracer_provider, instrument_app
+init_tracer_provider()
+
 # Import all routers
 from app.routers import chat, transcribe, tts, health, file, token, telemetry, image
 # from app.routers import suggestions  # Commented out: suggestion agent disabled
@@ -76,6 +80,9 @@ app = FastAPI(
     description="AI-powered Voice Assistant API for Agricultural Support",
     lifespan=lifespan
 )
+
+# OpenTelemetry: one server span per HTTP request (no-op unless OTEL_ENABLED=true)
+instrument_app(app)
 
 # Add CORS middleware with enhanced settings
 app.add_middleware(

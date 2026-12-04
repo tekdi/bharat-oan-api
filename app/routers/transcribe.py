@@ -9,6 +9,7 @@ from helpers.transcription import transcribe_bhashini, transcribe_whisper
 from app.auth.jwt_auth import get_current_user
 from helpers.telemetry import create_asr_event, TelemetryRequest
 from app.tasks.telemetry import send_telemetry
+from helpers.otel_setup import tag_language
 from helpers.utils import get_logger
 
 logger = get_logger(__name__)
@@ -22,6 +23,7 @@ async def transcribe(
     background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """Transcribe audio content using the specified service."""
+    tag_language(request.lang_code)
     session_id = request.session_id or str(uuid.uuid4())
     authenticated_user = current_user.get("mobile")
 

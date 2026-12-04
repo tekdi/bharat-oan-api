@@ -6,6 +6,7 @@ from typing import Any
 import uuid
 import base64
 import time
+from helpers.otel_setup import tag_language
 from helpers.utils import get_logger
 from app.auth.jwt_auth import get_current_user
 from helpers.telemetry import create_tts_event, TelemetryRequest
@@ -22,6 +23,7 @@ async def tts(
     background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """Convert text to speech using the specified service."""
+    tag_language(request.target_lang)
     session_id = request.session_id or str(uuid.uuid4())
     authenticated_user = current_user.get("mobile")
 

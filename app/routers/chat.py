@@ -11,6 +11,7 @@ from app.routers.chat_query_utils import (
     prepare_image_analyze_payload,
 )
 from app.services.chat import stream_chat_messages
+from helpers.otel_setup import tag_language
 from helpers.utils import get_logger
 
 logger = get_logger(__name__)
@@ -27,6 +28,7 @@ async def chat_endpoint(
     Chat endpoint that streams responses back to the client.
     Requires JWT authentication.
     """
+    tag_language(request.source_lang, request.target_lang)
     session_id, history = await get_session_history(request.session_id)
     qid = request.qid or str(uuid.uuid4())
     channel = current_user.get("channel", "BharatVistaar")
@@ -82,6 +84,7 @@ async def chat_analyze_image_endpoint(
     Deprecated: use POST /api/image/upload first, then send the returned image_id
     in a regular chat message.
     """
+    tag_language(source_lang, target_lang)
     channel = current_user.get("channel", "BharatVistaar")
     authenticated_user = current_user.get("mobile")
 
